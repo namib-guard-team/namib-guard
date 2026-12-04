@@ -20,7 +20,8 @@ Avec Node.js 22.12+ ou 24 LTS, lance ces commandes depuis la racine du dépôt.
 
 ```bash
 cd frontend
-npm ci
+npm ci --ignore-scripts
+npm run lint
 npm run test:coverage
 npm run build
 ```
@@ -34,9 +35,20 @@ de lecture et la confirmation de la création de tâches. Depuis la racine du d�
 utilise un environnement virtuel Python 3.12 dédié :
 
 ```bash
-python -m pip install -r mcp-server/requirements.txt
-python -m unittest discover -s mcp-server
+python -m pip install -r mcp-server/requirements-test.txt
+python -m compileall -q mcp-server
+python -m coverage run --source=mcp-server --omit="*/test_*.py" -m unittest discover -s mcp-server
+python -m coverage xml -o mcp-server/coverage/coverage.xml
 ```
+
+## Vérifier et récupérer les livrables
+
+Sur les demandes de fusion vers `develop` ou `main`, vérifie que les jobs
+« Backend tests », « Frontend tests » et « MCP tests » sont verts avant de fusionner.
+Les exécutions GitHub Actions fournissent les rapports `backend-coverage`,
+`frontend-coverage` et `mcp-coverage`, ainsi que `frontend-build` après
+compilation réussie. Ce dernier contient le site statique. La mise en ligne du
+site et de l'API est suivie dans [NG-047](https://github.com/namib-guard-team/namib-guard/issues/47).
 
 ## Mettre à jour le verrou Python de GitHub Actions
 
