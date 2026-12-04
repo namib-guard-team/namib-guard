@@ -9,6 +9,7 @@ os.environ["NG_DEMO_MODE"] = "true"
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.api.v1.endpoints import alerts as alerts_endpoint  # noqa: E402
 from app.core import database  # noqa: E402
 from app.main import app  # noqa: E402
 from app.services.runtime import reset_monitoring  # noqa: E402
@@ -21,5 +22,6 @@ SUPERVISOR = {"Authorization": "Bearer supervisor-demo-token"}
 def client():
     database.Base.metadata.drop_all(bind=database.engine)
     reset_monitoring(seed=2026)
+    alerts_endpoint._sos_calls.clear()
     with TestClient(app) as c:
         yield c
