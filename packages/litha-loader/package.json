@@ -1,0 +1,43 @@
+{
+  "name": "litha-loader",
+  "version": "1.0.0",
+  "description": "Loader en fenêtre modale : une machine expresso Litha remplit un verre de café pendant le chargement. JavaScript et CSS natifs, sans dépendance.",
+  "type": "module",
+  "main": "./src/litha-loader.js",
+  "module": "./src/litha-loader.js",
+  "types": "./src/litha-loader.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/litha-loader.d.ts",
+      "import": "./src/litha-loader.js"
+    },
+    "./style.css": "./src/litha-loader.css"
+  },
+  "files": [
+    "src",
+    "README.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "keywords": [
+    "loader",
+    "spinner",
+    "modal",
+    "coffee",
+    "litha",
+    "accessibility",
+    "vanilla-js"
+  ],
+  "author": "Équipe SUNNY (NAMIB GUARD), Nuit de l'Info 2026",
+  "license": "MIT",
+  "devDependencies": {
+    "@vitest/coverage-v8": "^4.1.12",
+    "happy-dom": "^21.0.4",
+    "vitest": "^4.1.12"
+  }
+}
