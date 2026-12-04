@@ -1,8 +1,8 @@
 ﻿"""Schémas Pydantic des entrées de l'API (toutes les entrées sont validées)."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StringConstraints
 
 
 class AlertUpdate(BaseModel):
@@ -30,7 +30,7 @@ class TaskUpdate(BaseModel):
 class ValidationDecisionCreate(BaseModel):
     anomaly_id: int = Field(gt=0)
     decision: Literal["accept", "reject", "review"]
-    reason: str = Field(min_length=5, max_length=500)
+    reason: Annotated[str, StringConstraints(strip_whitespace=True, min_length=5, max_length=500)]
 
 
 class ScenarioRequest(BaseModel):
