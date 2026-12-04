@@ -28,7 +28,7 @@ def create_decision(body: ValidationDecisionCreate, db: Session = Depends(get_db
     anomaly = AnomalyRepository(db).get(body.anomaly_id)
     if anomaly is None:
         raise HTTPException(404, detail={"detail": "Anomalie introuvable", "code": "RESOURCE_NOT_FOUND"})
-    decision = data_detective.decide(db, anomaly, body.decision, body.reason.strip(), user.user_id)
+    decision = data_detective.decide(db, anomaly, body.decision, body.reason, user.user_id)
     return data_detective.decision_to_dict(decision)
 
 

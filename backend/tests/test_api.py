@@ -114,8 +114,20 @@ def test_data_detective_flow(client):
     anomaly = run["anomalies"][0]
     body = {"anomaly_id": anomaly["id"], "decision": "accept", "reason": "Correction cohérente"}
     assert client.post("/api/v1/validation-decisions", json=body, headers=EXPLORER).status_code == 403
-    r = client.post("/api/v1/validation-decisions", json=body, headers=SUPERVISOR)
+    for invalid_reason in ("     ", "  non  "):
+        invalid = client.post(
+            "/api/v1/validation-decisions", json={**body, "reason": invalid_reason}, headers=SUPERVISOR
+        )
+        assert invalid.status_code == 422
+
+    r = client.post(
+        "/api/v1/validation-decisions", json={**body, "reason": f"  {body['reason']}  "}, headers=SUPERVISOR
+    )
     assert r.status_code == 201
+    decisions = client.get(
+        f"/api/v1/validation-decisions?anomaly_id={anomaly['id']}", headers=SUPERVISOR
+    ).json()["decisions"]
+    assert [decision["reason"] for decision in decisions] == [body["reason"]]
     after = client.get(f"/api/v1/anomalies?run_id={run['run_id']}", headers=SUPERVISOR).json()["anomalies"]
     updated = next(a for a in after if a["id"] == anomaly["id"])
     assert updated["status"] == "accepted" and updated["original_value"] == anomaly["original_value"]
