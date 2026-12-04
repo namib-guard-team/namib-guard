@@ -1,5 +1,5 @@
-import HomePage from './pages/HomePage'
+import CockpitPage from './pages/CockpitPage'
 
 export default function App() {
-  return <HomePage />
+  return <CockpitPage />
 }
