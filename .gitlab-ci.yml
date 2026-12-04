@@ -1,0 +1,37 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "develop" || $CI_COMMIT_BRANCH == "main"'
+
+stages: [test]
+
+backend-tests:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - cd backend
+    - python -m pip install -r requirements.txt
+    - python -m pytest --cov=app --cov-report=term-missing --cov-report=xml:coverage.xml
+  artifacts:
+    when: always
+    paths: [backend/coverage.xml]
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: backend/coverage.xml
+
+frontend-tests:
+  stage: test
+  image: node:22-bookworm-slim
+  script:
+    - cd frontend
+    - npm ci
+    - npm run test:coverage
+    - npm run build
+  artifacts:
+    when: always
+    paths: [frontend/coverage/lcov.info, frontend/coverage/cobertura-coverage.xml]
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: frontend/coverage/cobertura-coverage.xml
