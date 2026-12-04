@@ -70,6 +70,28 @@ class ReadToolsTest(unittest.IsolatedAsyncioTestCase):
                 with self.assertRaisesRegex(ToolError, "HTTP 404"):
                     await client.call_tool("get_mission_status", {"mission_id": 999})
 
+    async def test_unavailable_or_invalid_api_data_is_reported_as_tool_error(self):
+        def offline(request):
+            raise httpx.ConnectError("offline", request=request)
+
+        def invalid_json(_request):
+            return httpx.Response(200, text="invalid")
+
+        def unexpected_shape(_request):
+            return httpx.Response(200, json=[])
+
+        for respond, message in (
+            (offline, "inaccessible"),
+            (invalid_json, "JSON invalide"),
+            (unexpected_shape, "format inattendu"),
+        ):
+            with self.subTest(message=message):
+                factory = partial(httpx.AsyncClient, transport=httpx.MockTransport(respond))
+                with patch("server.httpx.AsyncClient", factory):
+                    async with Client(mcp) as client:
+                        with self.assertRaisesRegex(ToolError, message):
+                            await client.call_tool("get_weather")
+
 
 class CreateTaskTest(unittest.IsolatedAsyncioTestCase):
     async def test_confirmation_validation_and_backend_permissions(self):
