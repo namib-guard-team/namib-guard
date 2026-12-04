@@ -1,5 +1,7 @@
 """Alertes (consultation, acquittement, résolution justifiée) et SOS."""
 
+import time
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -14,6 +16,20 @@ from app.services.realtime import manager
 from app.services.runtime import get_monitoring
 
 router = APIRouter()
+
+# Limitation des actions sensibles : 3 SOS maximum par minute et par utilisateur.
+SOS_LIMIT = 3
+SOS_WINDOW_SECONDS = 60
+_sos_calls: dict[int, list[float]] = {}
+
+
+def _check_sos_rate(user_id: int) -> None:
+    now = time.monotonic()
+    recent = [t for t in _sos_calls.get(user_id, []) if now - t < SOS_WINDOW_SECONDS]
+    if len(recent) >= SOS_LIMIT:
+        raise HTTPException(429, detail={"detail": "Trop de demandes SOS, une demande est déjà en cours de traitement", "code": "TOO_MANY_REQUESTS"})
+    recent.append(now)
+    _sos_calls[user_id] = recent
 
 
 @router.get("/alerts")
@@ -45,6 +61,7 @@ async def update_alert(alert_id: int, body: AlertUpdate, db: Session = Depends(g
 
 @router.post("/sos", status_code=status.HTTP_201_CREATED)
 async def sos(body: SOSRequest, db: Session = Depends(get_db), user: CurrentUser = Depends(explorer_only)):
+    _check_sos_rate(user.user_id)
     mission = MissionRepository(db).active()
     if mission is None:
         raise HTTPException(404, detail={"detail": "Aucune mission active", "code": "RESOURCE_NOT_FOUND"})
