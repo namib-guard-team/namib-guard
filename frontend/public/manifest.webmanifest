@@ -1,0 +1,11 @@
+{
+  "name": "NAMIB GUARD",
+  "short_name": "NAMIB GUARD",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAE8D0",
+  "theme_color": "#282828",
+  "icons": [{"src": "/namib-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]
+}
