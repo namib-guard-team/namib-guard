@@ -1,7 +1,16 @@
 {
-  "name": "litha-loader",
+  "name": "namib-guard-litha-loader",
   "version": "1.0.0",
   "description": "Loader en fenêtre modale : une machine expresso Litha remplit un verre de café pendant le chargement. JavaScript et CSS natifs, sans dépendance.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/namib-guard-team/namib-guard.git",
+    "directory": "packages/litha-loader"
+  },
+  "homepage": "https://github.com/namib-guard-team/namib-guard/tree/main/packages/litha-loader#readme",
+  "bugs": {
+    "url": "https://github.com/namib-guard-team/namib-guard/issues"
+  },
   "type": "module",
   "main": "./src/litha-loader.js",
   "module": "./src/litha-loader.js",
@@ -15,7 +24,8 @@
   },
   "files": [
     "src",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": [
     "*.css"
@@ -39,5 +49,8 @@
     "@vitest/coverage-v8": "^4.1.12",
     "happy-dom": "^21.0.4",
     "vitest": "^4.1.12"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

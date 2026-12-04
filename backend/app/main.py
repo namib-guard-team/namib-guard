@@ -1,8 +1,11 @@
 ﻿import asyncio
 import contextlib
 import logging
+import os
 from contextlib import asynccontextmanager
 
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -72,6 +75,22 @@ app.add_middleware(
 
 app.include_router(api_router, prefix="/api/v1")
 app.include_router(ws_router)
+
+
+def mount_cockpit(application: FastAPI, site_dir: str) -> None:
+    @application.get("/detective", include_in_schema=False)
+    @application.get("/qg", include_in_schema=False)
+    @application.get("/missions", include_in_schema=False)
+    @application.get("/missions/{mission_id:int}", include_in_schema=False)
+    @application.get("/resilience", include_in_schema=False)
+    def workspace_page():
+        return FileResponse(os.path.join(site_dir, "index.html"))
+
+    application.mount("/", StaticFiles(directory=site_dir, html=True), name="cockpit")
+
+
+if site_dir := os.getenv("NG_SITE_DIR"):
+    mount_cockpit(app, site_dir)
 
 
 @app.get("/", tags=["Root"])
