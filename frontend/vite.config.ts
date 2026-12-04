@@ -1,6 +1,7 @@
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { applicationShell } from './pwa-build'
 
 const proxy = {
   '/api': { target: 'http://127.0.0.1:8000' },
@@ -8,7 +9,7 @@ const proxy = {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), applicationShell()],
   server: { proxy },
   preview: { proxy },
 })

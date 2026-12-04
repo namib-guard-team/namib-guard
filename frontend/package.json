@@ -9,17 +9,21 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
+    "namib-guard-litha-loader": "file:../packages/litha-loader",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-is": "^19.3.1",
+    "react-router": "^7.18.7",
     "recharts": "^3.11.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -30,6 +34,7 @@
     "@vitejs/plugin-react": "^5.2.0",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.16.0",
+    "fake-indexeddb": "^6.2.8",
     "jsdom": "^27.4.0",
     "tailwindcss": "^4.3.5",
     "typescript": "5.9",
