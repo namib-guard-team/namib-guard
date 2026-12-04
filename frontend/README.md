@@ -14,6 +14,10 @@ npm run dev
 
 Ouvre l’adresse affichée par Vite, généralement `http://localhost:5173`.
 
+Le cockpit lit le backend FastAPI sur le port 8000 en développement et en prévisualisation. Démarre le backend avec sa configuration de démonstration pour utiliser le jeton explorateur public préconfiguré. Pour une instance séparée, renseigne `VITE_API_URL` avec l’origine du backend et configure les origines autorisées côté serveur. En production, une origine commune peut relayer `/api` et `/ws`. Saisis un autre jeton explorateur dans « Accès à l’API » si nécessaire. Il reste en mémoire pendant la session.
+
+Le cockpit utilise les relevés validés des routes `/dashboard` et `/resources`, et obtient la météo via `/weather`. Les événements WebSocket déclenchent une actualisation de ces relevés. Un intervalle de dix secondes assure la reprise des lectures si le flux tombe. La courbe représente les relevés reçus pendant la session. Le fond de carte OpenStreetMap requiert un accès réseau. En démonstration, le SOS est enregistré côté serveur pour le QG de démonstration.
+
 ## Vérifier et prévisualiser le build
 
 ```bash
@@ -27,8 +31,8 @@ Le build vérifie les types avant de produire les fichiers dans `dist/`.
 
 - `src/main.tsx` monte React. `src/App.tsx` assemble les pages de l’application.
 - `src/pages/` compose les écrans. `src/components/` contient les éléments réutilisables, alimentés par leurs propriétés.
-- `src/data/` contient les contenus statiques, comme le texte d’accueil. Les mesures de mission proviendront des services reliés aux contrats API.
-- `src/domain/` accueillera les types et règles métier indépendants de React et du réseau. `src/services/` accueillera les appels API et les adaptateurs de réponses. Ces dossiers seront créés avec leur premier usage.
+- `src/data/` contient les contenus statiques, comme le texte d’accueil. Les mesures de mission proviennent des services reliés aux contrats API.
+- `src/types/` contient les contrats TypeScript. `src/domain/` traite la validité des mesures et l’historique indépendant de React. `src/services/` contient les appels API et les connexions aux flux. `src/hooks/` relie ces services au cycle de vie React.
 - `tests/` contient les tests du frontend, séparés des sources. Les jeux de données propres aux tests resteront dans ce dossier.
 
 Les pages peuvent assembler les composants, les services et le domaine. Les composants de présentation reçoivent leurs données par propriétés. Les services peuvent utiliser les types du domaine, tandis que le domaine reste indépendant de l’interface et des services.
