@@ -40,6 +40,13 @@ export default function CockpitPage({ token }: { token: string }) {
     </aside>
     <main className="cockpit-main">
       <CockpitContent key={token} token={token} />
+      <details className="cockpit-access">
+        <summary>Accès à l’API</summary>
+        <form onSubmit={connect}>
+          <label>Jeton explorateur <input name="token" type="password" autoComplete="off" required /></label>
+          <button type="submit" className="neutral-button">Se connecter</button>
+        </form>
+      </details>
     </main>
   </div>
 }
