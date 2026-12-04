@@ -84,3 +84,84 @@ jobs:
           name: mcp-coverage
           path: mcp-server/coverage/coverage.xml
           if-no-files-found: error
+
+  litha:
+    name: Litha tests and npm package
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/litha-loader
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: packages/litha-loader/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run test:coverage
+      - run: npm pack --ignore-scripts
+      - uses: actions/upload-artifact@v7
+        with:
+          name: litha-package
+          path: packages/litha-loader/*.tgz
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: litha-coverage
+          path: packages/litha-loader/coverage/lcov.info
+
+  quality-gate:
+    name: Sonar Quality Gate
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    needs: [backend, frontend, litha, mcp]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: '*-coverage'
+          path: reports
+      - name: Resolve paths from component LCOV reports
+        run: |
+          sed -i 's|^SF:src/|SF:frontend/src/|' reports/frontend-coverage/lcov.info
+          sed -i 's|^SF:src/|SF:packages/litha-loader/src/|' reports/litha-coverage/lcov.info
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >-
+            -Dsonar.host.url=https://sonarcloud.io
+            -Dsonar.organization=namib-guard-team
+            -Dsonar.projectKey=namib-guard-team_namib-guard
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.python.coverage.reportPaths=reports/backend-coverage/coverage.xml,reports/mcp-coverage/coverage.xml
+            -Dsonar.javascript.lcov.reportPaths=reports/frontend-coverage/lcov.info,reports/litha-coverage/lcov.info
+
+  delivery:
+    name: Verify delivery image
+    needs: [backend, frontend, mcp, litha]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t namib-delivery .
+      - name: Check cockpit and database through HTTP
+        run: |
+          docker run -d --name namib -p 127.0.0.1:8080:8000 namib-delivery
+          curl --fail --retry 20 --retry-all-errors --retry-delay 1 http://localhost:8080/ > cockpit.html
+          grep -q 'id="root"' cockpit.html
+          curl --fail http://localhost:8080/api/v1/health | jq -e '.database == "connected"'
+      - name: Publish tested image on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
+          docker tag namib-delivery "$image"
+          docker push "$image"
