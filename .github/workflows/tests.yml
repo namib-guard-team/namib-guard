@@ -106,6 +106,40 @@ jobs:
           name: litha-package
           path: packages/litha-loader/*.tgz
 
+      - uses: actions/upload-artifact@v7
+        with:
+          name: litha-coverage
+          path: packages/litha-loader/coverage/lcov.info
+
+  quality-gate:
+    name: Sonar Quality Gate
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    needs: [backend, frontend, litha, mcp]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: '*-coverage'
+          path: reports
+      - name: Resolve paths from component LCOV reports
+        run: |
+          sed -i 's|^SF:src/|SF:frontend/src/|' reports/frontend-coverage/lcov.info
+          sed -i 's|^SF:src/|SF:packages/litha-loader/src/|' reports/litha-coverage/lcov.info
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >-
+            -Dsonar.host.url=https://sonarcloud.io
+            -Dsonar.organization=namib-guard-team
+            -Dsonar.projectKey=namib-guard-team_namib-guard
+            -Dsonar.qualitygate.wait=true
+            -Dsonar.python.coverage.reportPaths=reports/backend-coverage/coverage.xml,reports/mcp-coverage/coverage.xml
+            -Dsonar.javascript.lcov.reportPaths=reports/frontend-coverage/lcov.info,reports/litha-coverage/lcov.info
+
   delivery:
     name: Verify delivery image
     needs: [backend, frontend, mcp, litha]
