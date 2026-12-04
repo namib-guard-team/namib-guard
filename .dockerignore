@@ -10,3 +10,9 @@ frontend/.env*
 !backend/app/**
 !backend/requirements-ci.txt
 **/__pycache__/
+
+!packages/
+!packages/litha-loader/
+!packages/litha-loader/package.json
+!packages/litha-loader/src/
+!packages/litha-loader/src/**

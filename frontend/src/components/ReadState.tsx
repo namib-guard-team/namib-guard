@@ -1,6 +1,20 @@
+import { useEffect } from 'react'
+import { LithaLoader } from 'namib-guard-litha-loader'
+import 'namib-guard-litha-loader/style.css'
+
 export default function ReadState({ state, online, error, savedAt, refresh }: {
   state: 'loading' | 'ready' | 'stale'; online: boolean; error: string; savedAt?: number; refresh: () => void
 }) {
+  useEffect(() => {
+    if (state !== 'loading' || !online) return
+    const loader = new LithaLoader({ title: 'Chargement des données de mission' })
+    const timer = window.setTimeout(() => loader.start(), 350)
+    return () => {
+      window.clearTimeout(timer)
+      loader.destroy()
+    }
+  }, [state, online])
+
   return <>
     {state === 'loading' && <p role="status">Chargement…</p>}
     {!online && <p role="status">Hors connexion · consultation uniquement.</p>}

@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "leaflet": "^1.9.4",
+    "namib-guard-litha-loader": "file:../packages/litha-loader",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-is": "^19.3.1",

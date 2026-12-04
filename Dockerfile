@@ -1,5 +1,6 @@
 FROM node:22-bookworm-slim AS frontend
 WORKDIR /build
+COPY packages/litha-loader /packages/litha-loader
 COPY frontend/package*.json ./
 RUN npm ci --ignore-scripts
 COPY frontend/ ./
