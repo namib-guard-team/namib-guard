@@ -1,8 +1,10 @@
 ﻿import asyncio
 import contextlib
 import logging
+import os
 from contextlib import asynccontextmanager
 
+from fastapi.staticfiles import StaticFiles
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -72,6 +74,10 @@ app.add_middleware(
 
 app.include_router(api_router, prefix="/api/v1")
 app.include_router(ws_router)
+
+
+if site_dir := os.getenv("NG_SITE_DIR"):
+    app.mount("/", StaticFiles(directory=site_dir, html=True), name="cockpit")
 
 
 @app.get("/", tags=["Root"])
