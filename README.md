@@ -34,6 +34,14 @@ conservées dans le volume Docker `mission-data`.
 
 ## Parcours du jury
 
+Les captures proviennent du conteneur de démonstration avec les données simulées.
+Ouvre le [cockpit](docs/jury/cockpit.png), utilise **Simuler un dépassement**, puis
+observe les mesures et alertes. Dans [Data Detective](docs/jury/detective.png),
+clique sur **Analyser le jeu simulé** pour comparer les relevés. Accède ensuite
+à [Supervision QG](docs/jury/qg.png) avec le compte de démonstration pour
+consulter les alertes. Dans Missions, ouvre une check-list avant de passer
+hors connexion pour vérifier la consultation de la dernière copie.
+
 - **Exploration** — ouvre le cockpit et consulte les mesures et les alertes simulées.
 - **Data Detective** — dans la documentation interactive de l’API, utilise
   `POST /api/v1/data-detective/run` pour consulter les anomalies et les relevés corrigés.
