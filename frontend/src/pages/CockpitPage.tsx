@@ -53,7 +53,7 @@ export default function CockpitPage() {
         <summary>Accès à l’API</summary>
         <form onSubmit={connect}>
           <label>Jeton explorateur <input name="token" type="password" autoComplete="off" required /></label>
-          <button className="neutral-button">Se connecter</button>
+          <button type="submit" className="neutral-button">Se connecter</button>
         </form>
       </details>
     </main>

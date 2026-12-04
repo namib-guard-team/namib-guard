@@ -35,7 +35,7 @@ de lecture et la confirmation de la création de tâches. Depuis la racine du d�
 utilise un environnement virtuel Python 3.12 dédié :
 
 ```bash
-python -m pip install -r mcp-server/requirements-test.txt
+python -m pip install --require-hashes --only-binary=:all: -r mcp-server/requirements-ci.txt
 python -m compileall -q mcp-server
 python -m coverage run --source=mcp-server --omit="*/test_*.py" -m unittest discover -s mcp-server
 python -m coverage xml -o mcp-server/coverage/coverage.xml
@@ -56,4 +56,11 @@ Après une modification de `backend/requirements.txt`, régénère le fichier ve
 
 ```bash
 uv pip compile requirements.txt --universal --python-version 3.12 --generate-hashes --only-binary :all: --output-file requirements-ci.txt
+```
+
+Après une modification des dépendances MCP, régénère également le verrou depuis
+le dossier `mcp-server`.
+
+```bash
+uv pip compile requirements-test.txt --universal --python-version 3.12 --generate-hashes --only-binary :all: --output-file requirements-ci.txt
 ```
