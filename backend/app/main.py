@@ -77,16 +77,20 @@ app.include_router(api_router, prefix="/api/v1")
 app.include_router(ws_router)
 
 
-if site_dir := os.getenv("NG_SITE_DIR"):
-    @app.get("/detective", include_in_schema=False)
-    @app.get("/qg", include_in_schema=False)
-    @app.get("/missions", include_in_schema=False)
-    @app.get("/missions/{mission_id:int}", include_in_schema=False)
-    @app.get("/resilience", include_in_schema=False)
+def mount_cockpit(application: FastAPI, site_dir: str) -> None:
+    @application.get("/detective", include_in_schema=False)
+    @application.get("/qg", include_in_schema=False)
+    @application.get("/missions", include_in_schema=False)
+    @application.get("/missions/{mission_id:int}", include_in_schema=False)
+    @application.get("/resilience", include_in_schema=False)
     def workspace_page():
         return FileResponse(os.path.join(site_dir, "index.html"))
 
-    app.mount("/", StaticFiles(directory=site_dir, html=True), name="cockpit")
+    application.mount("/", StaticFiles(directory=site_dir, html=True), name="cockpit")
+
+
+if site_dir := os.getenv("NG_SITE_DIR"):
+    mount_cockpit(app, site_dir)
 
 
 @app.get("/", tags=["Root"])
