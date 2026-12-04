@@ -38,7 +38,7 @@ function Workspace() {
         <form onSubmit={setToken}>
           <label>Rôle <select name="role"><option value="explorer">Explorateur</option><option value="supervisor">Superviseur</option></select></label>
           <label>Jeton <input type="password" name="token" autoComplete="off" required /></label>
-          <button className="neutral-button">Activer le jeton</button>
+          <button type="submit" className="neutral-button">Activer le jeton</button>
         </form>
         {supervisor && <button className="neutral-button" onClick={() => setSupervisor('')}>Fermer l’accès superviseur</button>}
       </details>
