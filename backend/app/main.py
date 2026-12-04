@@ -47,11 +47,13 @@ async def lifespan(app: FastAPI):
     task = None
     if settings.simulation_autostart:
         task = asyncio.create_task(simulation_loop(settings.simulation_tick_seconds))
-    yield
-    if task:
-        task.cancel()
-        with contextlib.suppress(asyncio.CancelledError):
-            await task
+    try:
+        yield
+    finally:
+        if task is not None:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
 
 
 app = FastAPI(
