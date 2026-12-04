@@ -4,7 +4,7 @@ NAMIB GUARD est un projet d’application web pour la Nuit de l’Info 2026. Il 
 
 ## État du dépôt
 
-Cette branche contient la documentation d’accueil du projet. Aucune fonctionnalité applicative n’y est implémentée à ce stade. Le frontend, l’API, les simulateurs d’objets connectés, le serveur MCP, le composant Litha et la configuration d’intégration continue sont prévus.
+Le cockpit React, l’API FastAPI, les simulateurs et le serveur MCP sont intégrés. Le composant Litha dispose de son propre paquet npm dans le dépôt.
 
 ## Périmètre du MVP proposé
 
@@ -28,7 +28,26 @@ Les intitulés ci-dessous décrivent les axes de travail du projet. Les intitul�
 
 ## Installation locale
 
-L’installation et le démarrage de l’application restent à documenter et à vérifier lorsque les modules et leurs fichiers de configuration seront disponibles dans cette branche.
+Lance `docker compose up --build -d`, puis ouvre [le cockpit local](http://localhost:8080)
+ou [la documentation de l’API](http://localhost:8080/docs). Les données de mission sont
+conservées dans le volume Docker `mission-data`.
+
+## Parcours du jury
+
+- **Exploration** — ouvre le cockpit et consulte les mesures et les alertes simulées.
+- **Data Detective** — dans la documentation interactive de l’API, utilise
+  `POST /api/v1/data-detective/run` pour consulter les anomalies et les relevés corrigés.
+- **Toyota** — consulte le [classement](https://haingue.github.io/nuitdelinfo2026/) et les
+  [rapports de tests GitHub](https://github.com/namib-guard-team/namib-guard/actions/workflows/tests.yml).
+- **MCP** — suis le [guide de démarrage](docs/04-architecture.md) pour lancer les outils de lecture et de création de tâche.
+- **Litha** — consulte le [paquet et les instructions de démonstration](packages/litha-loader/README.md).
+
+Après les tests, GitHub Actions construit l’image Docker et interroge le cockpit et
+l’API. Un push validé sur `main` publie l’image dans GHCR, avec le SHA du commit
+comme étiquette. Pour un hébergement public, configure les jetons hors du dépôt,
+désactive les jetons de démonstration avec `NG_DEMO_MODE=false`, monte un volume
+sur `/data` et expose le port 8000 derrière HTTPS.
+
 
 ## Dépôts et suivi
 
