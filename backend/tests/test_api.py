@@ -148,3 +148,15 @@ def test_websocket_requires_token_and_sends_snapshot(client):
     with client.websocket_connect("/ws/monitoring?token=explorer-demo-token") as ws:
         msg = ws.receive_json()
         assert msg["type"] == "monitoring_update" and msg["simulated"] is True
+
+
+def test_manual_simulation_tick_updates_monitoring_websocket(client):
+    with client.websocket_connect("/ws/monitoring?token=explorer-demo-token") as ws:
+        previous = ws.receive_json()
+        response = client.post("/api/v1/simulation/tick?steps=2", headers=EXPLORER)
+        assert response.status_code == 200
+        update = ws.receive_json()
+        assert update["type"] == "monitoring_update"
+        assert update["simulated"] is True
+        assert update["data"]["tick"] == response.json()["tick"] == previous["data"]["tick"] + 2
+        assert update["timestamp"] > previous["timestamp"]
