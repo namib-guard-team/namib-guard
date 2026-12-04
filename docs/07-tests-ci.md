@@ -26,3 +26,11 @@ npm run build
 ```
 
 Vitest produit `frontend/coverage/lcov.info` pour SonarCloud et `frontend/coverage/cobertura-coverage.xml` pour GitLab. Le build vérifie aussi le typage TypeScript. Les rapports sont téléchargeables depuis les tâches de CI.
+
+## Mettre à jour le verrou Python de GitHub Actions
+
+Après une modification de `backend/requirements.txt`, régénère le fichier verrouillé avec uv depuis le dossier `backend`, puis inclus les deux fichiers dans le même commit.
+
+```bash
+uv pip compile requirements.txt --universal --python-version 3.12 --generate-hashes --only-binary :all: --output-file requirements-ci.txt
+```

@@ -7,6 +7,7 @@ Chaque mesure est classée en trois états :
   - unavailable : mesure absente (jamais remplacée par une valeur rassurante)
 """
 
+import math
 from dataclasses import dataclass, field
 from enum import Enum
 
@@ -83,7 +84,7 @@ def classify(metric: str, value: float | None) -> Measurement:
         number = float(value)
     except (TypeError, ValueError):
         return Measurement(None, DataState.INVALID)
-    if number != number:  # NaN
+    if math.isnan(number):
         return Measurement(None, DataState.INVALID)
     low, high = PLAUSIBLE_RANGES.get(metric, (float("-inf"), float("inf")))
     if not low <= number <= high:
