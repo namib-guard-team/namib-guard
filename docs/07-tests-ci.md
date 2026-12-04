@@ -1,0 +1,28 @@
+# Tests et intégration continue
+
+Le contrôle GitHub Actions et le pipeline GitLab exécutent les tests sur les demandes de fusion et lors des mises à jour de `develop` et de `main`.
+
+## API FastAPI
+
+Avec Python 3.12 et un environnement virtuel actif, lance ces commandes depuis la racine du dépôt.
+
+```bash
+cd backend
+python -m pip install -r requirements.txt
+python -m pytest --cov=app --cov-report=term-missing --cov-report=xml:coverage.xml
+```
+
+Pytest produit le rapport Cobertura `backend/coverage.xml`.
+
+## Frontend React
+
+Avec Node.js 22.12+ ou 24 LTS, lance ces commandes depuis la racine du dépôt.
+
+```bash
+cd frontend
+npm ci
+npm run test:coverage
+npm run build
+```
+
+Vitest produit `frontend/coverage/lcov.info` pour SonarCloud et `frontend/coverage/cobertura-coverage.xml` pour GitLab. Le build vérifie aussi le typage TypeScript. Les rapports sont téléchargeables depuis les tâches de CI.
