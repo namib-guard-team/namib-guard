@@ -608,7 +608,7 @@ Les réponses doivent conserver les informations permettant d'identifier la sour
 
 Le serveur MCP consomme les endpoints REST réels du backend.
 
-Les outils prévus sont :
+Outils de lecture disponibles :
 
 | Outil MCP | Endpoint backend |
 |---|---|
@@ -618,7 +618,16 @@ Les outils prévus sont :
 | get_alerts | GET `/api/v1/alerts` |
 | get_mission_status | GET `/api/v1/missions/{mission_id}` |
 | get_risk_assessment | GET `/api/v1/risk-assessment` |
-| create_task | POST `/api/v1/tasks` |
+
+Les outils renvoient le JSON du backend, y compris les valeurs manquantes
+et les indicateurs de simulation. Une requête en échec produit une erreur MCP.
+
+L'outil `create_task` appelle `POST /api/v1/tasks` avec le jeton
+`NG_API_TOKEN`. Il vérifie l'identifiant de mission, le titre et la check-list,
+puis demande à l'utilisateur de confirmer la tâche proposée dans le client MCP.
+Le client doit prendre en charge les demandes de confirmation MCP (elicitation).
+Un refus, une annulation ou un client incompatible empêche l'envoi du POST.
+L'API applique ensuite les permissions du compte associé au jeton.
 
 Les outils MCP doivent respecter les mêmes règles d'authentification, de validation et d'autorisation que le frontend.
 

@@ -1,1 +1,15 @@
 @import 'tailwindcss';
+
+@theme static {
+  --color-anthracite: #282828;
+  --color-sable-clair: #fae8d0;
+  --color-ivoire: #fff5e7;
+  --color-orange-desert: #f59e32;
+  --color-terre-cuite: #b85c38;
+  --color-danger: #c62828;
+  --color-operationnel: #27834b;
+  --color-eau: #258dd2;
+
+  --font-titre: Barlow, ui-sans-serif, system-ui, sans-serif;
+  --font-texte: Inter, ui-sans-serif, system-ui, sans-serif;
+}

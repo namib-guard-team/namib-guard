@@ -27,6 +27,17 @@ npm run build
 
 Vitest produit `frontend/coverage/lcov.info` pour SonarCloud et `frontend/coverage/cobertura-coverage.xml` pour GitLab. Le build vérifie aussi le typage TypeScript. Les rapports sont téléchargeables depuis les tâches de CI.
 
+## Serveur MCP
+
+Le job GitHub Actions « MCP tests » vérifie le démarrage du serveur, les outils
+de lecture et la confirmation de la création de tâches. Depuis la racine du dépôt,
+utilise un environnement virtuel Python 3.12 dédié :
+
+```bash
+python -m pip install -r mcp-server/requirements.txt
+python -m unittest discover -s mcp-server
+```
+
 ## Mettre à jour le verrou Python de GitHub Actions
 
 Après une modification de `backend/requirements.txt`, régénère le fichier verrouillé avec uv depuis le dossier `backend`, puis inclus les deux fichiers dans le même commit.
