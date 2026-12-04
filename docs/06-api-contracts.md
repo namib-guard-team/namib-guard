@@ -622,7 +622,12 @@ Outils de lecture disponibles :
 Les outils renvoient le JSON du backend, y compris les valeurs manquantes
 et les indicateurs de simulation. Une requête en échec produit une erreur MCP.
 
-L'outil d'écriture `create_task` est prévu pour NG-039.
+L'outil `create_task` appelle `POST /api/v1/tasks` avec le jeton
+`NG_API_TOKEN`. Il vérifie l'identifiant de mission, le titre et la check-list,
+puis demande à l'utilisateur de confirmer la tâche proposée dans le client MCP.
+Le client doit prendre en charge les demandes de confirmation MCP (elicitation).
+Un refus, une annulation ou un client incompatible empêche l'envoi du POST.
+L'API applique ensuite les permissions du compte associé au jeton.
 
 Les outils MCP doivent respecter les mêmes règles d'authentification, de validation et d'autorisation que le frontend.
 
