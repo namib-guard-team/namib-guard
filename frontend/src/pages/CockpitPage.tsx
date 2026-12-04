@@ -1,12 +1,12 @@
 import { lazy, Suspense, useState } from 'react'
-import type { FormEvent } from 'react'
 import Panel from '../components/Panel'
+import ErrorBoundary from '../components/ErrorBoundary'
 import PageIntro from '../components/PageIntro'
 import { homeContent } from '../data/homeContent'
 import SosControl from '../components/SosControl'
 import { displayTime, measureState, metricLabels, metrics, usableNumber } from '../domain/measures'
 import { useCockpit } from '../hooks/useCockpit'
-import { demoToken, sendSos, simulateHeat } from '../services/cockpitApi'
+import { sendSos, simulateHeat } from '../services/cockpitApi'
 
 const HealthTrend = lazy(() => import('../components/HealthTrend'))
 const PositionMap = lazy(() => import('../components/PositionMap'))
@@ -22,7 +22,7 @@ const devices = [
 ] as const
 
 const deviceLabels: Record<string, string> = {
-  online: 'Opérationnel', offline: 'Hors ligne', following: 'En suivi', returning: 'Retour au camp',
+  online: 'Opérationnel', degraded: 'Dégradé', offline: 'Hors ligne', following: 'En suivi', returning: 'Retour au camp',
   stopped: 'Arrêté', at_camp: 'Au camp', active: 'Actif', monitoring: 'En surveillance',
 }
 
@@ -30,16 +30,7 @@ function valueWithUnit(value: unknown, unit: string) {
   return usableNumber(value) ? value.toLocaleString('fr-FR') + ' ' + unit : 'Indisponible'
 }
 
-export default function CockpitPage() {
-  const [token, setToken] = useState(demoToken)
-
-  function connect(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const value = new FormData(event.currentTarget).get('token')
-    if (typeof value === 'string' && value.trim()) setToken(value.trim())
-    event.currentTarget.reset()
-  }
-
+export default function CockpitPage({ token }: { token: string }) {
   return <div className="cockpit">
     <aside className="cockpit-sidebar">
       <a href="#mission" className="cockpit-brand"><span aria-hidden="true">◈</span> {homeContent.title}</a>
@@ -49,13 +40,6 @@ export default function CockpitPage() {
     </aside>
     <main className="cockpit-main">
       <CockpitContent key={token} token={token} />
-      <details className="cockpit-access">
-        <summary>Accès à l’API</summary>
-        <form onSubmit={connect}>
-          <label>Jeton explorateur <input name="token" type="password" autoComplete="off" required /></label>
-          <button className="neutral-button">Se connecter</button>
-        </form>
-      </details>
     </main>
   </div>
 }
@@ -98,7 +82,7 @@ function CockpitContent({ token }: { token: string }) {
     <div className="cockpit-freshness">
       {status === 'loading' && online && <p role="status">Chargement des données de mission…</p>}
       {dashboard && <p>Dernier relevé reçu · <time dateTime={dashboard.updated_at}>{displayTime(dashboard.updated_at)}</time></p>}
-      {(!online || status === 'error' || status === 'stale') && <p role="alert">Données non actualisées · Danger non écarté.</p>}
+      {(!online || status === 'error' || status === 'stale' || status === 'cached') && <p role="alert">Données non actualisées · Danger non écarté.</p>}
       {status === 'error' && online && <button className="neutral-button" onClick={retry}>Réessayer l’API</button>}
     </div>
     <div className="cockpit-grid">
@@ -124,9 +108,9 @@ function CockpitContent({ token }: { token: string }) {
           </div>
         })}</div>
         {history.length < 2 ? <p>En attente de plusieurs relevés pour tracer la courbe.</p>
-          : <Suspense fallback={<p role="status">Chargement du graphique…</p>}>
+          : <ErrorBoundary><Suspense fallback={<p role="status">Chargement du graphique…</p>}>
             <HealthTrend history={history} />
-          </Suspense>}
+          </Suspense></ErrorBoundary>}
         {dashboard?.simulated && <button className="neutral-button" disabled={!canSend || simulation === 'pending'} onClick={() => void startSimulation()}>
           Simuler un dépassement
         </button>}
@@ -134,9 +118,9 @@ function CockpitContent({ token }: { token: string }) {
       </Panel>
       <Panel title="Position et météo" id="carte">
         {validPosition ? <>
-          <Suspense fallback={<p role="status">Chargement de la carte…</p>}>
+          <ErrorBoundary><Suspense fallback={<p role="status">Chargement de la carte…</p>}>
             <PositionMap latitude={position.latitude} longitude={position.longitude} />
-          </Suspense>
+          </Suspense></ErrorBoundary>
           <p>Position {position.simulated || dashboard?.simulated ? 'simulée' : 'de l’explorateur'} · {position.latitude.toFixed(4)}, {position.longitude.toFixed(4)}</p>
         </> : <p>Position indisponible.</p>}
         <p>{realWeather ? 'Open-Meteo · ' + valueWithUnit(realWeather.temperature, '°C') : 'Météo Open-Meteo indisponible.'}</p>

@@ -4,14 +4,19 @@ export default function SosControl({ available, send }: { available: boolean; se
   const [state, setState] = useState<'idle' | 'confirm' | 'sending' | 'sent' | 'error'>('idle')
   const trigger = useRef<HTMLButtonElement>(null)
 
+  const queued = useRef(false)
+
   async function confirm() {
-    if (!available) return
+    if (!available || queued.current) return
+    queued.current = true
     setState('sending')
     try {
       await send()
       setState('sent')
     } catch {
       setState('error')
+    } finally {
+      queued.current = false
     }
   }
 

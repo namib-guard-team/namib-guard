@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { addTrend, trackFreshness } from '../domain/measures'
 import { loadDashboard, loadResources, loadWeather, watchChannel } from '../services/cockpitApi'
+import { demoToken } from '../services/api'
+import { reconnectingSocket } from '../services/reconnect'
+import { readCache, saveCache } from '../services/readCache'
 import type { Dashboard, Resources, Trend, Weather } from '../types/cockpit'
 
 type Snapshot = {
   dashboard: Dashboard | null
   resources: Resources | null
   history: Trend[]
-  status: 'loading' | 'ready' | 'stale' | 'error'
+  status: 'loading' | 'ready' | 'stale' | 'cached' | 'error'
 }
+
+type Consultable = Pick<Snapshot, 'dashboard' | 'resources'>
 
 export function useCockpit(token: string) {
   const [snapshot, setSnapshot] = useState<Snapshot>({
@@ -22,83 +27,100 @@ export function useCockpit(token: string) {
 
   useEffect(() => {
     const lifetime = new AbortController()
+    const cacheKey = token === demoToken ? 'cockpit-demo' : undefined
+    let currentRead: AbortController | undefined
     let active = false
     let pending = false
-    let sockets: WebSocket[] = []
     let weatherAt = -Infinity
     let lastSample: { date: string; receivedAt: number } | null = null
+
+    async function restore() {
+      if (!cacheKey) return
+      const cached = await readCache<Consultable>(cacheKey)
+      if (cached && !lifetime.signal.aborted) {
+        setSnapshot(previous => previous.dashboard ? previous : {
+          ...cached.value, history: [], status: 'cached',
+        })
+      }
+    }
 
     async function refresh() {
       if (lifetime.signal.aborted || !navigator.onLine) return
       if (active) { pending = true; return }
       active = true
-      const signal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(8_000)])
-      const [dashboard, resources] = await Promise.allSettled([
-        loadDashboard(token, signal), loadResources(token, signal),
-      ])
-      if (lifetime.signal.aborted) return
-      const freshness = dashboard.status === 'fulfilled'
-        ? trackFreshness(lastSample, dashboard.value.updated_at, Date.now())
-        : null
-      if (freshness) lastSample = freshness.sample
-      setSnapshot(previous => {
-        if (dashboard.status === 'rejected') return { ...previous, status: 'error' }
-        return {
-          dashboard: dashboard.value,
-          resources: resources.status === 'fulfilled' ? resources.value : null,
-          history: addTrend(previous.history, dashboard.value),
-          status: freshness?.stale ? 'stale' : 'ready',
+      currentRead = new AbortController()
+      const current = currentRead.signal
+      const signal = AbortSignal.any([lifetime.signal, current])
+      try {
+        const [dashboard, resources] = await Promise.allSettled([
+          loadDashboard(token, signal), loadResources(token, signal),
+        ])
+        if (signal.aborted) return
+        if (dashboard.status === 'rejected') {
+          setSnapshot(previous => ({ ...previous, status: 'error' }))
+          void restore()
+          return
         }
-      })
-      if (Date.now() - weatherAt >= 60_000) {
-        weatherAt = Date.now()
-        const weatherSignal = AbortSignal.any([lifetime.signal, AbortSignal.timeout(8_000)])
-        void loadWeather(token, weatherSignal).then(
-          result => { if (!lifetime.signal.aborted) setWeather(result) },
-          () => { if (!lifetime.signal.aborted) setWeather(null) },
-        )
+        const data = dashboard.value
+        const resourceData = resources.status === 'fulfilled' ? resources.value : null
+        const freshness = trackFreshness(lastSample, data.updated_at, Date.now())
+        lastSample = freshness.sample
+        setSnapshot(previous => ({
+          dashboard: data, resources: resourceData, history: addTrend(previous.history, data),
+          status: freshness.stale ? 'stale' : 'ready',
+        }))
+        if (cacheKey && data.simulated) {
+          // Les alertes et les jetons ne sont pas conservés hors connexion.
+          void saveCache(cacheKey, { dashboard: { ...data, alerts: [] }, resources: resourceData })
+        }
+        if (Date.now() - weatherAt >= 60_000) {
+          weatherAt = Date.now()
+          void loadWeather(token, signal).then(
+            result => { if (!signal.aborted) setWeather(result) },
+            () => { if (!signal.aborted) setWeather(null) },
+          )
+        }
+      } finally {
+        active = false
+        if (pending) { pending = false; void refresh() }
       }
-      active = false
-      if (pending) { pending = false; void refresh() }
     }
 
-    function connect() {
-      if (!navigator.onLine) return
-      if (sockets.length === 0 || sockets.some(socket => socket.readyState === WebSocket.CLOSED)) {
-        sockets.forEach(socket => socket.close())
-        const monitoring = watchChannel('monitoring', token)
-        const alerts = watchChannel('alerts', token)
-        sockets = [monitoring, alerts]
-        // Les événements déclenchent une lecture REST des mesures déjà validées côté API.
-        monitoring.addEventListener('message', () => {
-          if (!lifetime.signal.aborted) { setLive(true); void refresh() }
-        })
-        monitoring.addEventListener('close', () => {
-          if (!lifetime.signal.aborted) setLive(false)
-        })
-        alerts.addEventListener('message', () => { void refresh() })
-      }
-    }
+    const monitoring = reconnectingSocket({
+      open: () => watchChannel('monitoring', token),
+      message: () => { setLive(true); void refresh() },
+      unavailable: () => setLive(false),
+    })
+    const alerts = reconnectingSocket({
+      open: () => watchChannel('alerts', token),
+      message: () => { void refresh() },
+      unavailable: () => {},
+    })
 
     function connectivity() {
       setOnline(navigator.onLine)
       if (!navigator.onLine) {
-        sockets.forEach(socket => socket.close())
+        currentRead?.abort()
+        monitoring.stop()
+        alerts.stop()
         setLive(false)
+        void restore()
       } else {
-        connect()
+        monitoring.start()
+        alerts.start()
         void refresh()
       }
     }
 
-    reload.current = () => { connect(); void refresh() }
-    reload.current()
+    reload.current = () => { void refresh() }
+    connectivity()
     const interval = window.setInterval(reload.current, 10_000)
     window.addEventListener('online', connectivity)
     window.addEventListener('offline', connectivity)
     return () => {
       lifetime.abort()
-      sockets.forEach(socket => socket.close())
+      monitoring.stop()
+      alerts.stop()
       window.clearInterval(interval)
       window.removeEventListener('online', connectivity)
       window.removeEventListener('offline', connectivity)
