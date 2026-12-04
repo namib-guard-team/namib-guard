@@ -6,3 +6,16 @@ __pycache__/
 .venv/
 backend/.venv/
 .env
+
+# Bases locales et artefacts
+*.db
+*.sqlite3
+.coverage
+coverage/
+htmlcov/
+node_modules/
+dist/
+.env.*
+!.env.example
+test-results/
+playwright-report/
