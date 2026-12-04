@@ -172,7 +172,7 @@ class Simulator:
         elif s.qrx16_status == "returning":
             s.qrx16_progress = max(0.0, s.qrx16_progress - 0.15)
             s.qrx16_battery = round(max(0.0, s.qrx16_battery - 0.2), 2)
-            if s.qrx16_progress == 0.0:
+            if s.qrx16_progress <= 0.0:
                 s.qrx16_status = "at_camp"
         elif s.qrx16_status == "at_camp":
             s.qrx16_battery = round(min(100.0, s.qrx16_battery + 0.5), 2)
