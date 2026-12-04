@@ -52,3 +52,11 @@ Les tests Vitest utilisent Testing Library et jsdom pour vérifier l’accueil e
 Les pipelines GitHub Actions et GitLab CI exécutent automatiquement `npm run test:coverage` puis `npm run build` sur les demandes de fusion et lors des mises à jour de `develop` ou `main`. Vitest découvre les tests dans `tests/` via la même configuration en local et en CI.
 
 Les variables de la charte NG-005 sont déclarées dans `src/index.css` et disponibles dans les classes utilitaires Tailwind. Barlow et Inter sont les familles prévues, avec repli sur les polices système.
+
+## Démonstration et mode hors connexion
+
+Démarre FastAPI sur le port 8000 en mode démonstration. La navigation donne accès au cockpit, aux missions, à Data Detective, au QG et au laboratoire de résilience. Le QG propose un accès superviseur de démonstration. Pour un déploiement avec des jetons configurés côté API, saisis les jetons dans « Accès API ».
+
+Construis puis prévisualise l’application pour tester le service worker. La copie IndexedDB concerne le cockpit simulé et les check-lists de démonstration. Les jetons et les alertes ne sont pas stockés. En cas de coupure, la copie reste datée et les écritures sont désactivées. Le fond de carte externe requiert une connexion.
+
+Lance les parcours navigateur avec npm run build puis npm run test:e2e. Playwright utilise Chromium par défaut. La variable PW_CHANNEL permet de sélectionner un navigateur Chromium déjà installé, comme msedge.
