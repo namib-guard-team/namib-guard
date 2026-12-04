@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
+from app.api.ws import monitoring_message
 from app.core.database import get_db
 from app.core.security import CurrentUser, any_user
 from app.schemas import ScenarioRequest
@@ -35,6 +36,7 @@ async def tick(steps: int = 1, db: Session = Depends(get_db), user: CurrentUser 
     created = []
     for _ in range(max(1, min(steps, 30))):
         created += mon.tick(db)
+    await manager.broadcast("monitoring", monitoring_message(mon))
     for alert in created:
         await manager.broadcast("alerts", {"type": "new_alert", "data": alert})
     return {"tick": mon.snapshot["tick"], "new_alerts": created, "risk": mon.decision_dict()}
