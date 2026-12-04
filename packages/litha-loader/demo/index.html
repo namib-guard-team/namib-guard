@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Litha Loader, démonstration</title>
+  <link rel="stylesheet" href="../src/litha-loader.css">
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f6efe4; color: #2b1b10; font-family: system-ui, sans-serif; }
+    main { max-width: 560px; padding: 24px; text-align: center; }
+    h1 { color: #0b5e3a; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 16px 0; }
+    button, select { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid #cdb89a; background: #fff; font-size: 15px; cursor: pointer; }
+    button.primary { background: #0b5e3a; color: #fff; border-color: #0b5e3a; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Litha Loader</h1>
+    <p>Une machine expresso Litha remplit votre verre pendant le chargement.</p>
+    <div class="row">
+      <label for="drink">Boisson</label>
+      <select id="drink">
+        <option value="espresso">Espresso</option>
+        <option value="long">Café long</option>
+        <option value="cappuccino">Cappuccino</option>
+      </select>
+    </div>
+    <div class="row">
+      <button class="primary" id="determinate" type="button">Chargement avec progression</button>
+      <button id="indeterminate" type="button">Chargement à durée inconnue</button>
+    </div>
+  </main>
+  <script type="module">
+    import LithaLoader from '../src/litha-loader.js';
+
+    const drink = document.getElementById('drink');
+    let loader;
+
+    function fresh() {
+      loader?.destroy();
+      loader = new LithaLoader({ drink: drink.value });
+      return loader;
+    }
+
+    document.getElementById('determinate').addEventListener('click', () => {
+      const current = fresh().start({ progress: 0 });
+      let value = 0;
+      const timer = setInterval(() => {
+        value += 2;
+        current.setProgress(value);
+        if (value >= 100) clearInterval(timer);
+      }, 100);
+    });
+
+    document.getElementById('indeterminate').addEventListener('click', () => {
+      const current = fresh().start();
+      setTimeout(() => current.stop(), 6000);
+    });
+  </script>
+</body>
+</html>
