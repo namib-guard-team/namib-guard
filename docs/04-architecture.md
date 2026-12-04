@@ -306,6 +306,23 @@ Le serveur MCP est développé en Python avec FastMCP.
 
 Il communique avec le backend via les endpoints REST existants.
 
+Le point d'entrée local utilise le transport MCP stdio. Depuis la racine du dépôt :
+
+```bash
+python -m pip install -r mcp-server/requirements.txt
+python mcp-server/server.py
+```
+
+Le client MCP lance cette commande et peut fournir les variables suivantes :
+
+- `NG_API_BASE_URL` définit l'URL de base de l'API, avec le préfixe `/api/v1/`.
+  La valeur par défaut est `http://127.0.0.1:8000/api/v1/`.
+- `NG_API_TOKEN` fournit, si nécessaire, le jeton Bearer d'un compte de l'API.
+  Configure-le dans l'environnement du client MCP.
+
+Le serveur ouvre un client HTTP au démarrage et le ferme à l'arrêt.
+Le test de démarrage s'exécute avec `python -m unittest discover -s mcp-server`.
+
 Les outils prévus sont :
 
 | Outil MCP | Fonction |
